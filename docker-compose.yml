@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+
+  db:
+    container_name: operator_db
+    image: postgres:12
+    networks:
+      - private
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_USER: operator
+      POSTGRES_DB: operator_local
+      PGDATA: /var/lib/postgresql/data/operator
+    ports:
+      - 43344:5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data/operator
+
+  api:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: api
+    ports:
+      - 3000:3000
+    command: node dist/main
+    env_file:
+      - ./.env.local
+    environment:
+      - NODE_ENV=local
+    networks:
+      - private
+    depends_on: 
+      - db
+
+volumes: 
+  pgdata:
+
+networks:
+  private:
